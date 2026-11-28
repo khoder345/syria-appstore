@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container narrow error-wrap">
+  <div class="panel error-panel">
+    <div class="error-code">500</div>
+    <h1 class="panel-title"><%= t('err_500_title') %></h1>
+    <p class="muted"><%= t('err_500_msg') %></p>
+    <a class="btn btn-primary" href="/"><%= t('err_go_home') %></a>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
