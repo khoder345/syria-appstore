@@ -1,0 +1,31 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container narrow auth-wrap">
+  <div class="panel auth-panel">
+    <h1 class="panel-title"><%= t('login_title') %></h1>
+    <p class="muted"><%= t('login_sub') %></p>
+
+    <% if (error) { %>
+      <div class="callout error"><%= t(error) %></div>
+    <% } %>
+
+    <form method="post" action="/login" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <label class="field">
+        <span><%= t('email') %></span>
+        <input class="input" type="email" name="email" value="<%= values.email || '' %>" required autocomplete="email">
+      </label>
+      <label class="field">
+        <span><%= t('password') %></span>
+        <input class="input" type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit"><%= t('login_cta') %></button>
+    </form>
+
+    <p class="auth-alt"><%= t('no_account') %> <a href="/register"><%= t('register_cta') %></a></p>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
