@@ -1,0 +1,68 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title"><%= t('admin_all_apps') %></h1>
+      <p class="page-sub"><%= apps.length %></p>
+    </div>
+    <a class="btn btn-ghost" href="/admin/users"><%= t('admin_users') %></a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('app_about') %></th>
+          <th><%= t('developer') %></th>
+          <th><%= t('admin_status') %></th>
+          <th><%= t('pub_total_downloads') %></th>
+          <th><%= t('admin_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% apps.forEach(function (a) { %>
+          <tr>
+            <td>
+              <div class="cell-app">
+                <img src="<%= a.icon || '/static/img/app-placeholder.svg' %>" alt="" width="40" height="40">
+                <div>
+                  <strong><%= a.title %></strong>
+                  <span class="muted"><%= a.package_name %></span>
+                </div>
+              </div>
+            </td>
+            <td class="muted"><%= a.publisher %></td>
+            <td><span class="status-tag status-<%= a.status %>"><%= t('status_' + a.status) %></span></td>
+            <td><%= a.downloadsLabel %></td>
+            <td class="actions">
+              <form method="post" action="/admin/apps/<%= a.id %>/status" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="<%= a.status === 'live' ? 'suspend' : 'activate' %>">
+                <button class="btn btn-ghost btn-sm" type="submit"><%= a.status === 'live' ? t('admin_suspend') : t('admin_activate') %></button>
+              </form>
+              <form method="post" action="/admin/apps/<%= a.id %>/status" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="<%= a.featured ? 'unfeature' : 'feature' %>">
+                <button class="btn btn-ghost btn-sm" type="submit"><%= a.featured ? t('admin_unfeature') : t('admin_feature') %></button>
+              </form>
+              <% if (a.status === 'pending') { %>
+                <form method="post" action="/admin/apps/<%= a.id %>/status" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="action" value="approve">
+                  <button class="btn btn-primary btn-sm" type="submit"><%= t('admin_approve') %></button>
+                </form>
+              <% } %>
+              <% if (a.status === 'live') { %>
+                <a class="btn btn-ghost btn-sm" href="/app/<%= encodeURIComponent(a.package_name) %>"><%= t('common_view_all') %></a>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

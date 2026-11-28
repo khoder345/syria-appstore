@@ -1,0 +1,65 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title"><%= t('admin_users') %></h1>
+      <p class="page-sub"><%= users.length %></p>
+    </div>
+    <a class="btn btn-ghost" href="/admin/apps"><%= t('admin_all_apps') %></a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin_user') %></th>
+          <th><%= t('admin_role') %></th>
+          <th><%= t('pub_my_apps') %></th>
+          <th><%= t('acc_joined') %></th>
+          <th><%= t('admin_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function (u) { %>
+          <tr>
+            <td>
+              <div class="cell-app">
+                <span class="avatar"><%= (u.name || 'U').charAt(0).toUpperCase() %></span>
+                <div>
+                  <strong><%= u.name %></strong>
+                  <span class="muted"><%= u.email %></span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="status-tag status-<%= u.role === 'admin' ? 'live' : (u.publisher_status === 'approved' ? 'live' : 'pending') %>">
+                <%= u.role === 'admin' ? t('admin_role_admin') : (u.publisher_status === 'approved' ? t('admin_role_publisher') : t('admin_role_user')) %>
+              </span>
+              <% if (u.banned) { %><span class="status-tag status-rejected"><%= t('admin_ban') %></span><% } %>
+            </td>
+            <td><%= u.apps_count %> (<%= u.live_apps %>)</td>
+            <td class="muted"><%= u.joinedLabel %></td>
+            <td class="actions">
+              <form method="post" action="/admin/users/<%= u.id %>/role" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="<%= u.publisher_status === 'approved' ? 'revoke_publisher' : 'make_publisher' %>">
+                <button class="btn btn-ghost btn-sm" type="submit">
+                  <%= u.publisher_status === 'approved' ? t('admin_revoke_publisher') : t('admin_make_publisher') %>
+                </button>
+              </form>
+              <form method="post" action="/admin/users/<%= u.id %>/role" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="<%= u.banned ? 'unban' : 'ban' %>">
+                <button class="btn btn-ghost btn-sm" type="submit"><%= u.banned ? t('admin_unban') : t('admin_ban') %></button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,114 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="page-head">
+    <h1 class="page-title"><%= t('admin_dashboard') %></h1>
+    <p class="page-sub"><%= t('admin_pending_apps', { count: stats.pending }) %></p>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat"><strong><%= stats.apps %></strong><span><%= t('stats_apps') %></span></div>
+    <div class="stat"><strong><%= stats.pending %></strong><span><%= t('admin_pending') %></span></div>
+    <div class="stat"><strong><%= stats.downloads %></strong><span><%= t('stats_downloads') %></span></div>
+    <div class="stat"><strong><%= stats.users %></strong><span><%= t('admin_users') %></span></div>
+    <div class="stat"><strong><%= stats.publisherRequests %></strong><span><%= t('nav_publish') %></span></div>
+  </div>
+
+  <div class="app-columns">
+    <div class="app-main-col">
+      <section class="panel">
+        <h2 class="panel-title"><%= t('admin_pending') %></h2>
+        <% if (!pending.length) { %>
+          <p class="muted"><%= t('admin_no_pending') %></p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th><%= t('app_about') %></th>
+                  <th><%= t('developer') %></th>
+                  <th><%= t('admin_status') %></th>
+                  <th><%= t('admin_actions') %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% pending.forEach(function (a) { %>
+                  <tr>
+                    <td>
+                      <div class="cell-app">
+                        <img src="<%= a.icon || '/static/img/app-placeholder.svg' %>" alt="" width="40" height="40">
+                        <div>
+                          <strong><%= a.title %></strong>
+                          <span class="muted"><%= a.package_name %></span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="muted"><%= a.publisher %></td>
+                    <td><span class="status-tag status-pending"><%= t('status_pending') %></span></td>
+                    <td class="actions">
+                      <form method="post" action="/admin/apps/<%= a.id %>/status" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="action" value="approve">
+                        <button class="btn btn-primary btn-sm" type="submit"><%= t('admin_approve') %></button>
+                      </form>
+                      <form method="post" action="/admin/apps/<%= a.id %>/status" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="action" value="reject">
+                        <input class="input input-sm" type="text" name="note" placeholder="<%= t('admin_reject_reason') %>">
+                        <button class="btn btn-ghost btn-sm" type="submit"><%= t('admin_reject') %></button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </div>
+
+    <aside class="app-side-col">
+      <section class="panel">
+        <h3 class="panel-title sm"><%= t('nav_publish') %></h3>
+        <% if (!publisherRequests.length) { %>
+          <p class="muted"><%= t('admin_no_pending') %></p>
+        <% } else { %>
+          <div class="mini-list">
+            <% publisherRequests.forEach(function (u) { %>
+              <div class="mini-item">
+                <span class="avatar sm"><%= (u.name || 'U').charAt(0).toUpperCase() %></span>
+                <div><strong><%= u.name %></strong><span class="muted"><%= u.email %></span></div>
+                <div class="actions">
+                  <form method="post" action="/admin/publishers/<%= u.id %>/approve" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-primary btn-sm" type="submit">✓</button>
+                  </form>
+                  <form method="post" action="/admin/publishers/<%= u.id %>/reject" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-ghost btn-sm" type="submit">✕</button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title sm"><%= t('pub_insights') %></h3>
+        <div class="mini-list">
+          <% events.slice(-10).reverse().forEach(function (e) { %>
+            <div class="mini-item">
+              <div><strong><%= e.day %></strong><span class="muted"><%= t('stats_downloads') %></span></div>
+              <strong><%= e.n %></strong>
+            </div>
+          <% }); %>
+          <% if (!events.length) { %><p class="muted"><%= t('admin_no_pending') %></p><% } %>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
