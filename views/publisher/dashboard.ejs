@@ -1,0 +1,71 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title"><%= t('pub_dashboard') %></h1>
+      <p class="page-sub"><%= t('pub_my_apps') %></p>
+    </div>
+    <a class="btn btn-primary" href="/publisher/apps/new">+ <%= t('pub_new_app') %></a>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat"><strong><%= apps.length %></strong><span><%= t('stats_apps') %></span></div>
+    <div class="stat"><strong><%= totalDownloads %></strong><span><%= t('pub_total_downloads') %></span></div>
+    <div class="stat"><strong><%= avgRating.toFixed(1) %></strong><span><%= t('pub_avg_rating') %></span></div>
+  </div>
+
+  <% if (!apps.length) { %>
+    <div class="empty">
+      <div class="empty-icon">📦</div>
+      <h3><%= t('pub_no_apps') %></h3>
+      <a class="btn btn-primary" href="/publisher/apps/new"><%= t('pub_create_first') %></a>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('pub_my_apps') %></th>
+            <th><%= t('version') %></th>
+            <th><%= t('admin_status') %></th>
+            <th><%= t('pub_total_downloads') %></th>
+            <th><%= t('pub_avg_rating') %></th>
+            <th><%= t('pub_last_update') %></th>
+            <th><%= t('admin_actions') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% apps.forEach(function (a) { %>
+            <tr>
+              <td>
+                <div class="cell-app">
+                  <img src="<%= a.icon || '/static/img/app-placeholder.svg' %>" alt="" width="40" height="40">
+                  <div>
+                    <a href="/publisher/apps/<%= a.id %>"><strong><%= a.title %></strong></a>
+                    <span class="muted"><%= a.package_name %></span>
+                  </div>
+                </div>
+              </td>
+              <td><%= a.latestVersion %></td>
+              <td><span class="status-tag status-<%= a.status %>"><%= t('status_' + a.status) %></span></td>
+              <td><%= a.downloadsLabel %></td>
+              <td><%= a.rating ? a.rating.toFixed(1) : '—' %></td>
+              <td class="muted"><%= a.updatedLabel %></td>
+              <td class="actions">
+                <a class="btn btn-ghost btn-sm" href="/publisher/apps/<%= a.id %>"><%= t('common_more') %></a>
+                <a class="btn btn-ghost btn-sm" href="/publisher/apps/<%= a.id %>/edit"><%= t('pub_edit') %></a>
+                <% if (a.status === 'live') { %>
+                  <a class="btn btn-ghost btn-sm" href="/app/<%= encodeURIComponent(a.package_name) %>"><%= t('common_view_all') %></a>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

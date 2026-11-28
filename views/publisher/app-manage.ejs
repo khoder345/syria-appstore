@@ -1,0 +1,106 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <nav class="crumbs">
+    <a href="/publisher"><%= t('pub_dashboard') %></a> ›
+    <span><%= app.title %></span>
+  </nav>
+
+  <div class="page-head row">
+    <div class="cell-app">
+      <img src="<%= app.icon || '/static/img/app-placeholder.svg' %>" alt="" width="64" height="64">
+      <div>
+        <h1 class="page-title"><%= app.title %></h1>
+        <p class="page-sub"><code><%= app.package_name %></code> · <span class="status-tag status-<%= app.status %>"><%= t('status_' + app.status) %></span></p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="/publisher/apps/<%= app.id %>/edit"><%= t('pub_edit') %></a>
+      <% if (app.status === 'live') { %>
+        <a class="btn btn-primary" href="/app/<%= encodeURIComponent(app.package_name) %>"><%= t('common_view_all') %></a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (typeof created !== 'undefined' && created) { %>
+    <div class="callout ok"><%= t('pub_uploaded') %></div>
+  <% } %>
+  <% if (typeof saved !== 'undefined' && saved) { %>
+    <div class="callout ok"><%= t('pub_app_saved') %></div>
+  <% } %>
+  <% if (typeof versionAdded !== 'undefined' && versionAdded) { %>
+    <div class="callout ok"><%= t('pub_version_added') %></div>
+  <% } %>
+  <% if (error) { %>
+    <div class="callout error"><%= error.startsWith('apk_invalid') ? t('pub_apk_invalid', { reason: error.split(':').slice(1).join(':') }) : t(error) %></div>
+  <% } %>
+  <% if (app.status_note) { %>
+    <div class="callout warn"><strong><%= t('admin_reject_reason') %>:</strong> <%= app.status_note %></div>
+  <% } %>
+
+  <div class="stat-strip">
+    <div class="stat"><strong><%= app.downloads %></strong><span><%= t('pub_total_downloads') %></span></div>
+    <div class="stat"><strong><%= app.rating_count ? (app.rating_sum / app.rating_count).toFixed(1) : '—' %></strong><span><%= t('pub_avg_rating') %></span></div>
+    <div class="stat"><strong><%= versions.length %></strong><span><%= t('pub_updates') %></span></div>
+  </div>
+
+  <div class="app-columns">
+    <div class="app-main-col">
+      <section class="panel">
+        <h2 class="panel-title"><%= t('pub_updates') %></h2>
+        <div class="version-list">
+          <% versions.forEach(function (v) { %>
+            <div class="version-row">
+              <div>
+                <strong><%= v.version %></strong>
+                <span class="chip-count">#<%= v.version_code %></span>
+                <span class="muted"><%= v.dateLabel %></span>
+              </div>
+              <div class="version-right">
+                <span class="muted"><%= v.sizeLabel %></span>
+                <span class="status-tag status-<%= v.status %>"><%= t('status_' + v.status) %></span>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    </div>
+
+    <aside class="app-side-col">
+      <section class="panel">
+        <h3 class="panel-title sm"><%= t('pub_new_version') %></h3>
+        <form method="post" action="/publisher/apps/<%= app.id %>/versions" enctype="multipart/form-data" class="form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="field">
+            <span><%= t('pub_version') %></span>
+            <input class="input" type="text" name="version" required>
+          </label>
+          <label class="field">
+            <span><%= t('pub_version_code') %></span>
+            <input class="input" type="number" name="version_code" min="1" required>
+          </label>
+          <label class="field">
+            <span><%= t('pub_apk_file') %></span>
+            <input class="input" type="file" name="apk" accept=".apk" required>
+          </label>
+          <label class="field">
+            <span><%= t('pub_changelog_ar') %></span>
+            <textarea class="input" name="changelog_ar" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span><%= t('pub_changelog_en') %></span>
+            <textarea class="input" name="changelog_en" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span><%= t('app_min_android') %></span>
+            <input class="input" type="text" name="min_android" placeholder="6.0">
+          </label>
+          <button class="btn btn-primary btn-block" type="submit"><%= t('pub_uploaded') %></button>
+        </form>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

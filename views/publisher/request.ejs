@@ -1,0 +1,36 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container narrow">
+  <div class="panel">
+    <h1 class="panel-title"><%= t('publisher_signup_title') %></h1>
+    <p class="prose"><%= t('publisher_signup_desc') %></p>
+
+    <% if (requested) { %>
+      <div class="callout info"><%= t('publisher_requested') %></div>
+    <% } %>
+
+    <div class="status-block">
+      <div class="status-row">
+        <span class="muted"><%= t('admin_status') %></span>
+        <span class="status-tag status-<%= user.publisher_status %>">
+          <%= user.publisher_status === 'approved' ? t('publisher_already') : (user.publisher_status === 'pending' ? t('publisher_pending') : t('status_draft')) %>
+        </span>
+      </div>
+    </div>
+
+    <% if (user.publisher_status === 'approved') { %>
+      <a class="btn btn-primary btn-block" href="/publisher"><%= t('pub_dashboard') %></a>
+    <% } else if (user.publisher_status === 'pending') { %>
+      <p class="muted"><%= t('publisher_pending') %></p>
+    <% } else { %>
+      <form method="post" action="/publisher/request">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-primary btn-block" type="submit"><%= t('publisher_request') %></button>
+      </form>
+      <p class="tiny muted"><%= t('pub_publisher_note') %></p>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

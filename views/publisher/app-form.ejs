@@ -1,0 +1,136 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<%
+  const v = (typeof values !== 'undefined' && values) ? values : {};
+  const a = app || {};
+  const val = (k, def) => (v[k] !== undefined && v[k] !== '' ? v[k] : (a[k] !== undefined ? a[k] : def));
+%>
+
+<main class="container narrow">
+  <div class="page-head">
+    <h1 class="page-title"><%= mode === 'create' ? t('pub_new_app') : t('pub_edit') %></h1>
+    <p class="page-sub"><%= t('pub_publisher_note') %></p>
+  </div>
+
+  <% if (error) { %>
+    <div class="callout error"><%= error.startsWith('apk_invalid') ? t('pub_apk_invalid', { reason: error.split(':').slice(1).join(':') }) : t(error) %></div>
+  <% } %>
+
+  <form method="post" action="<%= mode === 'create' ? '/publisher/apps' : '/publisher/apps/' + a.id %>" enctype="multipart/form-data" class="panel form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <h2 class="panel-title sm"><%= t('pub_app_name_ar') %></h2>
+    <div class="grid-2">
+      <label class="field">
+        <span><%= t('pub_app_name_ar') %> *</span>
+        <input class="input" type="text" name="title_ar" value="<%= val('title_ar') %>" required>
+      </label>
+      <label class="field">
+        <span><%= t('pub_app_name_en') %></span>
+        <input class="input" type="text" name="title_en" value="<%= val('title_en') %>">
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span><%= t('pub_package_name') %> *</span>
+        <input class="input" type="text" name="package_name" value="<%= mode === 'create' ? val('package_name') : a.package_name %>" <%= mode === 'edit' ? 'readonly' : '' %> required pattern="[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+">
+        <small class="hint"><%= t('pub_package_hint') %></small>
+      </label>
+      <label class="field">
+        <span><%= t('pub_category') %> *</span>
+        <select class="input" name="category_id" required>
+          <option value="">—</option>
+          <% categories.forEach(function (c) { %>
+            <option value="<%= c.id %>" <%= Number(val('category_id')) === c.id ? 'selected' : '' %>><%= c.name %></option>
+          <% }); %>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span><%= t('pub_summary') %></span>
+        <input class="input" type="text" name="summary_ar" value="<%= val('summary_ar') %>" maxlength="140">
+      </label>
+      <label class="field">
+        <span><%= t('pub_summary') %> (EN)</span>
+        <input class="input" type="text" name="summary_en" value="<%= val('summary_en') %>" maxlength="140">
+      </label>
+    </div>
+
+    <label class="field">
+      <span><%= t('pub_description') %></span>
+      <textarea class="input" name="description_ar" rows="4"><%= val('description_ar') %></textarea>
+    </label>
+    <label class="field">
+      <span><%= t('pub_description') %> (EN)</span>
+      <textarea class="input" name="description_en" rows="4"><%= val('description_en') %></textarea>
+    </label>
+
+    <div class="grid-2">
+      <label class="field">
+        <span><%= t('pub_icon') %></span>
+        <input class="input" type="file" name="icon" accept="image/png,image/jpeg,image/webp">
+        <small class="hint"><%= t('pub_icon_hint') %></small>
+      </label>
+      <label class="field">
+        <span><%= t('pub_screenshots') %></span>
+        <input class="input" type="file" name="screenshots" accept="image/png,image/jpeg,image/webp" multiple>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span><%= t('pub_website') %></span>
+        <input class="input" type="url" name="website" value="<%= val('website') %>" placeholder="https://">
+      </label>
+      <label class="field">
+        <span><%= t('pub_privacy') %></span>
+        <input class="input" type="url" name="privacy_policy" value="<%= val('privacy_policy') %>" placeholder="https://">
+      </label>
+    </div>
+
+    <% if (mode === 'create') { %>
+      <hr class="sep">
+      <h2 class="panel-title sm"><%= t('pub_apk_file') %></h2>
+      <div class="grid-2">
+        <label class="field">
+          <span><%= t('pub_version') %> *</span>
+          <input class="input" type="text" name="version" value="<%= val('version', '1.0.0') %>" required>
+        </label>
+        <label class="field">
+          <span><%= t('pub_version_code') %> *</span>
+          <input class="input" type="number" name="version_code" value="<%= val('version_code', 1) %>" min="1" required>
+        </label>
+      </div>
+      <label class="field">
+        <span><%= t('pub_apk_file') %> *</span>
+        <input class="input" type="file" name="apk" accept=".apk,application/vnd.android.package-archive" required>
+        <small class="hint"><%= t('pub_apk_hint', { size: '200MB' }) %></small>
+      </label>
+      <div class="grid-2">
+        <label class="field">
+          <span><%= t('pub_changelog_ar') %></span>
+          <textarea class="input" name="changelog_ar" rows="3"><%= val('changelog_ar') %></textarea>
+        </label>
+        <label class="field">
+          <span><%= t('pub_changelog_en') %></span>
+          <textarea class="input" name="changelog_en" rows="3"><%= val('changelog_en') %></textarea>
+        </label>
+      </div>
+      <label class="field">
+        <span><%= t('app_min_android') %></span>
+        <input class="input" type="text" name="min_android" value="<%= val('min_android') %>" placeholder="6.0">
+      </label>
+    <% } %>
+
+    <div class="form-row">
+      <button class="btn btn-primary" type="submit"><%= mode === 'create' ? t('pub_submit') : t('acc_save') %></button>
+      <a class="btn btn-ghost" href="/publisher"><%= t('common_cancel') %></a>
+    </div>
+  </form>
+</main>
+
+<%- include('../partials/footer') %>
