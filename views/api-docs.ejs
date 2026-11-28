@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container narrow">
+  <div class="page-head">
+    <h1 class="page-title"><%= t('api_title') %></h1>
+    <p class="page-sub"><%= t('api_sub') %></p>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title"><%= t('api_endpoints') %></h2>
+
+    <div class="api-list">
+      <div class="api-row">
+        <span class="method get">GET</span>
+        <code>/api/v1/apps?q=&amp;category=&amp;sort=&amp;limit=</code>
+        <p class="muted"><%= locale === 'ar' ? 'قائمة التطبيقات المنشورة مع بحث وتصفية.' : 'List published apps with search and filters.' %></p>
+      </div>
+      <div class="api-row">
+        <span class="method get">GET</span>
+        <code>/api/v1/apps/:package</code>
+        <p class="muted"><%= locale === 'ar' ? 'بيانات تطبيق واحد مع رابط آخر نسخة.' : 'Single app metadata with latest version URL.' %></p>
+      </div>
+      <div class="api-row">
+        <span class="method get">GET</span>
+        <code>/api/v1/apps/:package/update?versionCode=12</code>
+        <p class="muted"><%= locale === 'ar' ? 'فحص التحديثات — أهم نقطة للتكامل مع تطبيقاتك.' : 'Update check — the key endpoint for your app integration.' %></p>
+      </div>
+      <div class="api-row">
+        <span class="method get">GET</span>
+        <code>/api/v1/apps/:package/versions</code>
+        <p class="muted"><%= locale === 'ar' ? 'سجلّ النسخ المنشورة.' : 'Published version history.' %></p>
+      </div>
+      <div class="api-row">
+        <span class="method get">GET</span>
+        <code>/api/v1/categories</code>
+        <p class="muted"><%= locale === 'ar' ? 'التصنيفات مع عدد التطبيقات.' : 'Categories with app counts.' %></p>
+      </div>
+      <div class="api-row">
+        <span class="method get">GET</span>
+        <code>/api/v1/stats</code>
+        <p class="muted"><%= locale === 'ar' ? 'إحصاءات المتجر.' : 'Store statistics.' %></p>
+      </div>
+    </div>
+
+    <h3 class="panel-title sm"><%= locale === 'ar' ? 'مثال' : 'Example' %></h3>
+    <pre class="code"><%= 'curl "' + siteUrl + '/api/v1/apps/com.example.app/update?versionCode=12"' %></pre>
+    <pre class="code">{
+  "package_name": "com.example.app",
+  "update_available": true,
+  "current_version_code": 12,
+  "latest": {
+    "version": "2.1.0",
+    "version_code": 21,
+    "sha256": "…",
+    "url": "<%= siteUrl %>/app/com.example.app/download?source=update"
+  }
+}</pre>
+    <p class="muted"><%= t('api_key_note') %></p>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

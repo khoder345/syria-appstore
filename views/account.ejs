@@ -1,0 +1,59 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container narrow">
+  <div class="page-head">
+    <h1 class="page-title"><%= t('acc_title') %></h1>
+  </div>
+
+  <% if (saved) { %><div class="callout ok"><%= t('acc_saved') %></div><% } %>
+  <% if (passwordChanged) { %><div class="callout ok"><%= t('acc_password_changed') %></div><% } %>
+  <% if (typeof error !== 'undefined' && error) { %><div class="callout error"><%= t(error) %></div><% } %>
+
+  <section class="panel">
+    <h2 class="panel-title sm"><%= t('acc_profile') %></h2>
+    <form method="post" action="/account" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="grid-2">
+        <label class="field">
+          <span><%= t('acc_name') %></span>
+          <input class="input" type="text" name="name" value="<%= user.name %>" required>
+        </label>
+        <label class="field">
+          <span><%= t('acc_email') %></span>
+          <input class="input" type="email" value="<%= user.email %>" readonly>
+        </label>
+      </div>
+      <label class="field">
+        <span><%= t('acc_joined') %></span>
+        <input class="input" type="text" value="<%= user.created_at %>" readonly>
+      </label>
+      <label class="field">
+        <span><%= t('acc_lang') %></span>
+        <select class="input" name="lang">
+          <option value="ar" <%= locale === 'ar' ? 'selected' : '' %>>العربية</option>
+          <option value="en" <%= locale === 'en' ? 'selected' : '' %>>English</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit"><%= t('acc_save') %></button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title sm"><%= t('acc_change_password') %></h2>
+    <form method="post" action="/account/password" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="field">
+        <span><%= t('acc_old_password') %></span>
+        <input class="input" type="password" name="old_password" required autocomplete="current-password">
+      </label>
+      <label class="field">
+        <span><%= t('acc_new_password') %></span>
+        <input class="input" type="password" name="new_password" minlength="6" required autocomplete="new-password">
+      </label>
+      <button class="btn btn-outline" type="submit"><%= t('acc_change_password') %></button>
+    </form>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

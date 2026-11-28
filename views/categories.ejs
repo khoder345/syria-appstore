@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container">
+  <div class="page-head">
+    <h1 class="page-title"><%= t('nav_categories') %></h1>
+    <p class="page-sub"><%= t('browse_sub') %></p>
+  </div>
+
+  <div class="cat-list">
+    <% cats.forEach(function (cat) { %>
+      <section class="cat-block">
+        <div class="cat-head">
+          <a class="cat-title" href="/browse?category=<%= cat.slug %>">
+            <span class="chip-icon big"><%= cat.icon %></span>
+            <span><%= cat.name %></span>
+            <span class="chip-count"><%= cat.countLabel %></span>
+          </a>
+          <a class="link" href="/browse?category=<%= cat.slug %>"><%= t('common_view_all') %> →</a>
+        </div>
+        <% if (cat.sample.length) { %>
+          <div class="grid grid-4">
+            <% cat.sample.forEach(function (app) { %>
+              <%- include('partials/app-card', { app: app }) %>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+    <% }); %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

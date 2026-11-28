@@ -1,0 +1,131 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="pill"><%= t('site_tagline') %></span>
+        <h1 class="hero-title"><%= t('hero_title') %></h1>
+        <p class="hero-sub"><%= t('hero_sub') %></p>
+        <form class="hero-search" action="/browse" method="get" role="search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" name="q" placeholder="<%= t('nav_search') %>" aria-label="<%= t('nav_search') %>">
+          <button class="btn btn-primary" type="submit"><%= t('common_search') %></button>
+        </form>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="/browse"><%= t('hero_cta') %></a>
+          <a class="btn btn-outline btn-lg" href="/publisher"><%= t('hero_cta2') %></a>
+        </div>
+        <p class="hero-note"><%= t('hero_search_note', { count: stats.apps }) %></p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <% if (top.length) { %>
+              <div class="phone-app">
+                <img class="phone-icon" src="<%= top[0].iconUrl %>" alt="">
+                <div>
+                  <strong><%= top[0].title %></strong>
+                  <span><%= top[0].downloadsLabel %> ⬇</span>
+                </div>
+              </div>
+              <div class="phone-app">
+                <img class="phone-icon" src="<%= top[1] ? top[1].iconUrl : top[0].iconUrl %>" alt="">
+                <div>
+                  <strong><%= top[1] ? top[1].title : top[0].title %></strong>
+                  <span><%= top[1] ? top[1].downloadsLabel : '' %> ⬇</span>
+                </div>
+              </div>
+              <div class="phone-btn">⬇ <%= t('app_install') %></div>
+            <% } %>
+          </div>
+        </div>
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stat-strip">
+        <div class="stat"><strong><%= stats.apps %></strong><span><%= t('stats_apps') %></span></div>
+        <div class="stat"><strong><%= stats.downloads %></strong><span><%= t('stats_downloads') %></span></div>
+        <div class="stat"><strong><%= stats.publishers %></strong><span><%= t('stats_publishers') %></span></div>
+        <div class="stat"><strong><%= stats.reviews %></strong><span><%= t('stats_reviews') %></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ مختارات ============ -->
+  <% if (featured.length) { %>
+  <section class="section container">
+    <div class="section-head">
+      <h2 class="section-title"><%= t('section_featured') %></h2>
+      <a class="link" href="/browse?sort=popular"><%= t('common_view_all') %> →</a>
+    </div>
+    <div class="grid grid-4">
+      <% featured.forEach(function (app) { %>
+        <%- include('partials/app-card', { app: app }) %>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ============ التصنيفات ============ -->
+  <section class="section container">
+    <div class="section-head">
+      <h2 class="section-title"><%= t('section_categories') %></h2>
+      <a class="link" href="/categories"><%= t('common_view_all') %> →</a>
+    </div>
+    <div class="chips">
+      <% cats.forEach(function (cat) { %>
+        <a class="chip" href="/browse?category=<%= cat.slug %>">
+          <span class="chip-icon"><%= cat.icon %></span>
+          <span class="chip-name"><%= cat.name %></span>
+          <span class="chip-count"><%= cat.countLabel %></span>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+
+  <!-- ============ الأكثر تحميلاً ============ -->
+  <section class="section container">
+    <div class="section-head">
+      <h2 class="section-title"><%= t('section_top') %></h2>
+      <a class="link" href="/browse?sort=popular"><%= t('common_view_all') %> →</a>
+    </div>
+    <div class="grid grid-4">
+      <% top.forEach(function (app) { %>
+        <%- include('partials/app-card', { app: app }) %>
+      <% }); %>
+    </div>
+  </section>
+
+  <!-- ============ أحدث الإضافات ============ -->
+  <section class="section container">
+    <div class="section-head">
+      <h2 class="section-title"><%= t('section_new') %></h2>
+      <a class="link" href="/browse?sort=new"><%= t('common_view_all') %> →</a>
+    </div>
+    <div class="grid grid-4">
+      <% newest.forEach(function (app) { %>
+        <%- include('partials/app-card', { app: app }) %>
+      <% }); %>
+    </div>
+  </section>
+
+  <!-- ============ كيف يعمل ============ -->
+  <section class="section container">
+    <h2 class="section-title"><%= t('section_how') %></h2>
+    <div class="steps">
+      <div class="step"><span class="step-num">1</span><h3><%= t('step_1') %></h3><p><%= t('step_1_desc') %></p></div>
+      <div class="step"><span class="step-num">2</span><h3><%= t('step_2') %></h3><p><%= t('app_install_step1') %></p></div>
+      <div class="step"><span class="step-num">3</span><h3><%= t('step_3') %></h3><p><%= t('step_3_desc') %></p></div>
+      <div class="step"><span class="step-num">4</span><h3><%= t('step_4') %></h3><p><%= t('step_4_desc') %></p></div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

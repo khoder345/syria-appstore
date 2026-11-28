@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container">
+  <div class="page-head">
+    <h1 class="page-title"><%= q ? q : t('browse_title') %></h1>
+    <p class="page-sub"><%= t('browse_sub') %></p>
+  </div>
+
+  <div class="filter-bar">
+    <form class="filter-search" action="/browse" method="get">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" name="q" value="<%= q %>" placeholder="<%= t('nav_search') %>" aria-label="<%= t('nav_search') %>">
+      <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+    </form>
+
+    <form class="filter-sort" action="/browse" method="get">
+      <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+      <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+      <label for="sort"><%= t('sort_by') %></label>
+      <select id="sort" name="sort">
+        <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>><%= t('sort_popular') %></option>
+        <option value="new" <%= sort === 'new' ? 'selected' : '' %>><%= t('sort_new') %></option>
+        <option value="rating" <%= sort === 'rating' ? 'selected' : '' %>><%= t('sort_rating') %></option>
+        <option value="name" <%= sort === 'name' ? 'selected' : '' %>><%= t('sort_name') %></option>
+      </select>
+      <noscript><button class="btn btn-ghost btn-sm" type="submit"><%= t('common_search') %></button></noscript>
+    </form>
+  </div>
+
+  <div class="chips chips-inline">
+    <a class="chip <%= !category ? 'active' : '' %>" href="/browse?sort=<%= sort %><%= q ? '&q=' + encodeURIComponent(q) : '' %>"><%= t('filter_all') %></a>
+    <% cats.forEach(function (cat) { %>
+      <a class="chip <%= category === cat.slug ? 'active' : '' %>" href="/browse?category=<%= cat.slug %>&sort=<%= sort %><%= q ? '&q=' + encodeURIComponent(q) : '' %>">
+        <span class="chip-icon"><%= cat.icon %></span><span class="chip-name"><%= cat.name %></span>
+      </a>
+    <% }); %>
+  </div>
+
+  <p class="results-count"><%= t('results_count', { count: result.total }) %></p>
+
+  <% if (!apps.length) { %>
+    <div class="empty">
+      <div class="empty-icon">🔍</div>
+      <h3><%= t('no_results') %></h3>
+      <p><%= t('no_results_desc') %></p>
+      <a class="btn btn-outline" href="/browse"><%= t('common_all') %></a>
+    </div>
+  <% } else { %>
+    <div class="grid grid-4">
+      <% apps.forEach(function (app) { %>
+        <%- include('partials/app-card', { app: app }) %>
+      <% }); %>
+    </div>
+
+    <% if (result.totalPages > 1) { %>
+      <nav class="pagination">
+        <% if (result.hasPrev) { %>
+          <a class="page-btn" href="/browse?q=<%= encodeURIComponent(q) %>&category=<%= encodeURIComponent(category) %>&sort=<%= sort %>&page=<%= result.current - 1 %>">‹ <%= t('prev') %></a>
+        <% } else { %>
+          <span class="page-btn disabled">‹ <%= t('prev') %></span>
+        <% } %>
+
+        <span class="page-info"><%= t('page_of', { page: result.current, total: result.totalPages }) %></span>
+
+        <% if (result.hasNext) { %>
+          <a class="page-btn" href="/browse?q=<%= encodeURIComponent(q) %>&category=<%= encodeURIComponent(category) %>&sort=<%= sort %>&page=<%= result.current + 1 %>"><%= t('next') %> ›</a>
+        <% } else { %>
+          <span class="page-btn disabled"><%= t('next') %> ›</span>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

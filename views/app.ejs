@@ -1,0 +1,209 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container app-page">
+  <nav class="crumbs">
+    <a href="/"><%= t('nav_home') %></a> ›
+    <a href="/browse?category=<%= app.category_slug %>"><%= app.categoryLabel %></a> ›
+    <span><%= app.title %></span>
+  </nav>
+
+  <section class="app-hero">
+    <img class="app-hero-icon" src="<%= app.iconUrl %>" alt="<%= app.title %>" width="120" height="120">
+    <div class="app-hero-main">
+      <h1 class="app-hero-title"><%= app.title %></h1>
+      <p class="app-hero-pub"><%= t('common_by_publisher', { name: app.publisher_name }) %></p>
+      <div class="app-hero-meta">
+        <span class="badge"><%= app.categoryLabel %></span>
+        <% if (app.rating_count) { %>
+          <span class="meta-item"><%- include('partials/stars', { rating: app.rating }) %> <span class="muted">(<%= app.rating_count %>)</span></span>
+        <% } else { %>
+          <span class="meta-item muted"><%= t('rating_none') %></span>
+        <% } %>
+        <span class="meta-item">⬇ <%= app.downloadsLabel %></span>
+        <span class="meta-item"><%= app.sizeLabel %></span>
+        <span class="meta-item"><%= t('version') %> <%= app.latest_version || '—' %></span>
+      </div>
+    </div>
+    <div class="app-hero-actions">
+      <a class="btn btn-primary btn-lg" href="/app/<%= encodeURIComponent(app.package_name) %>/download"><%= t('app_install') %></a>
+      <a class="btn btn-outline" href="/app/<%= encodeURIComponent(app.package_name) %>/install"><%= t('app_install_guide') %></a>
+      <% if (user) { %>
+        <form class="fav-form" method="post" action="/favorites/toggle" data-favorite="<%= favorite ? '1' : '0' %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="app_id" value="<%= app.id %>">
+          <button type="submit" class="btn btn-ghost fav-btn" aria-label="<%= t('lib_title') %>">
+            <span class="fav-icon">★</span> <span class="fav-text"><%= favorite ? t('app_removed') : t('lib_title') %></span>
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (app.screenshotsList.length) { %>
+  <section class="shots">
+    <% app.screenshotsList.forEach(function (shot) { %>
+      <img class="shot" src="<%= shot %>" alt="<%= app.title %>" loading="lazy">
+    <% }); %>
+  </section>
+  <% } %>
+
+  <div class="app-columns">
+    <div class="app-main-col">
+      <!-- عن التطبيق -->
+      <section class="panel">
+        <h2 class="panel-title"><%= t('app_about') %></h2>
+        <p class="prose"><%= app.description || app.summary %></p>
+        <dl class="meta-list">
+          <div><dt><%= t('app_published') %></dt><dd><%= app.publishedLabel %></dd></div>
+          <div><dt><%= t('updated') %></dt><dd><%= app.updatedLabel %></dd></div>
+          <div><dt><%= t('size') %></dt><dd><%= app.sizeLabel %></dd></div>
+          <div><dt><%= t('requires') %></dt><dd><%= app.latest_min_android || '—' %></dd></div>
+          <div><dt><%= t('app_package_name') %></dt><dd><code><%= app.package_name %></code></dd></div>
+          <% if (app.website) { %><div><dt><%= t('app_website') %></dt><dd><a href="<%= app.website %>" rel="nofollow noopener" target="_blank"><%= app.website %></a></dd></div><% } %>
+          <% if (app.privacy_policy) { %><div><dt><%= t('app_privacy') %></dt><dd><a href="<%= app.privacy_policy %>" rel="nofollow noopener" target="_blank"><%= t('common_read_more') %></a></dd></div><% } %>
+        </dl>
+      </section>
+
+      <!-- سجل التغييرات -->
+      <section class="panel">
+        <h2 class="panel-title"><%= t('app_whats_new') %></h2>
+        <div class="changelog">
+          <div class="changelog-head">
+            <strong><%= t('app_latest') %> <%= app.latest_version || '—' %></strong>
+            <span class="muted"><%= app.updatedLabel %></span>
+          </div>
+          <p class="prose"><%= (app.latest_changelog_ar || app.latest_changelog_en) || '—' %></p>
+        </div>
+      </section>
+
+      <!-- سجل الإصدارات -->
+      <section class="panel">
+        <h2 class="panel-title"><%= t('app_version_history') %></h2>
+        <% if (!versions.length) { %>
+          <p class="muted"><%= t('app_no_versions') %></p>
+        <% } else { %>
+          <div class="version-list">
+            <% versions.forEach(function (v) { %>
+              <div class="version-row">
+                <div>
+                  <strong><%= v.version %></strong>
+                  <span class="chip-count">#<%= v.version_code %></span>
+                  <span class="muted"><%= v.dateLabel %></span>
+                </div>
+                <div class="version-right">
+                  <span class="muted"><%= v.sizeLabel %></span>
+                  <span class="status-tag status-<%= v.status %>"><%= t('status_' + v.status) %></span>
+                  <% if (v.status === 'live') { %>
+                    <a class="btn btn-ghost btn-sm" href="/app/<%= encodeURIComponent(app.package_name) %>/download?version=<%= v.version_code %>"><%= t('download') %></a>
+                  <% } %>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+
+      <!-- التقييمات -->
+      <section class="panel" id="reviews">
+        <h2 class="panel-title"><%= t('app_reviews') %></h2>
+
+        <div class="rating-summary">
+          <div class="rating-big">
+            <strong><%= app.rating.toFixed(1) %></strong>
+            <%- include('partials/stars', { rating: app.rating }) %>
+            <span class="muted"><%= t('reviews_count', { count: app.rating_count }) %></span>
+          </div>
+          <div class="rating-bars">
+            <% [5,4,3,2,1].forEach(function (n) { %>
+              <div class="bar-row">
+                <span><%= n %>★</span>
+                <div class="bar"><i style="width: <%= app.rating_count ? Math.round((breakdown[n] || 0) / app.rating_count * 100) : 0 %>%"></i></div>
+                <span class="muted"><%= breakdown[n] || 0 %></span>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <% if (user) { %>
+          <form class="review-form" method="post" action="/app/<%= encodeURIComponent(app.package_name) %>/review">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h3><%= myReview ? t('app_write_review') : t('app_write_review') %></h3>
+            <div class="star-input" role="radiogroup" aria-label="<%= t('app_your_rating') %>">
+              <% for (let i = 5; i >= 1; i--) { %>
+                <input type="radio" id="star<%= i %>" name="rating" value="<%= i %>" <%= myReview && myReview.rating === i ? 'checked' : '' %> required>
+                <label for="star<%= i %>" title="<%= i %>">★</label>
+              <% } %>
+            </div>
+            <input class="input" type="text" name="title" placeholder="<%= t('app_write_review') %>" value="<%= myReview ? myReview.title : '' %>" maxlength="120">
+            <textarea class="input" name="body" rows="3" placeholder="<%= t('common_read_more') %>…" maxlength="4000"><%= myReview ? myReview.body : '' %></textarea>
+            <div class="form-row">
+              <button class="btn btn-primary" type="submit"><%= t('app_submit_review') %></button>
+              <% if (myReview) { %>
+                <button class="btn btn-ghost btn-sm" type="submit" formaction="/app/<%= encodeURIComponent(app.package_name) %>/review/delete" formmethod="post"><%= t('app_delete_review') %></button>
+              <% } %>
+            </div>
+          </form>
+        <% } else { %>
+          <p class="muted"><a href="/login?next=<%= encodeURIComponent('/app/' + app.package_name) %>"><%= t('app_login_to_review') %></a></p>
+        <% } %>
+
+        <% if (!reviews.length) { %>
+          <p class="muted"><%= t('app_no_reviews') %></p>
+        <% } else { %>
+          <div class="review-list">
+            <% reviews.forEach(function (r) { %>
+              <article class="review">
+                <div class="review-head">
+                  <span class="avatar sm"><%= (r.user_name || 'U').trim().charAt(0).toUpperCase() %></span>
+                  <div>
+                    <strong><%= r.user_name %></strong>
+                    <div class="review-meta"><%- include('partials/stars', { rating: r.rating }) %><span class="muted"><%= r.dateLabel %></span></div>
+                  </div>
+                </div>
+                <% if (r.title) { %><h4><%= r.title %></h4><% } %>
+                <p><%= r.body %></p>
+              </article>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+    </div>
+
+    <aside class="app-side-col">
+      <section class="panel">
+        <h3 class="panel-title sm"><%= t('app_apk_info') %></h3>
+        <dl class="meta-list">
+          <div><dt><%= t('size') %></dt><dd><%= app.sizeLabel %></dd></div>
+          <div><dt><%= t('version') %></dt><dd><%= app.latest_version || '—' %></dd></div>
+          <div><dt><%= t('app_min_android') %></dt><dd><%= app.latest_min_android || '—' %></dd></div>
+          <div><dt><%= t('app_sha256') %></dt><dd><code class="hash"><%= app.latest_sha256 || '—' %></code></dd></div>
+        </dl>
+        <a class="btn btn-primary btn-block" href="/app/<%= encodeURIComponent(app.package_name) %>/download">⬇ <%= t('app_download_apk') %></a>
+        <p class="tiny muted"><%= t('app_security_note') %></p>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title sm"><%= t('developer') %></h3>
+        <p class="muted"><%= app.publisher_name %></p>
+        <% if (app.publisher_email) { %><p class="tiny muted"><%= app.publisher_email %></p><% } %>
+      </section>
+
+      <% if (similar.length) { %>
+      <section class="panel">
+        <h3 class="panel-title sm"><%= t('app_similar') %></h3>
+        <div class="mini-list">
+          <% similar.forEach(function (s) { %>
+            <a class="mini-item" href="/app/<%= encodeURIComponent(s.package_name) %>">
+              <img src="<%= s.iconUrl %>" alt="" width="40" height="40" loading="lazy">
+              <div><strong><%= s.title %></strong><span class="muted"><%= s.publisher_name %></span></div>
+            </a>
+          <% }); %>
+        </div>
+      </section>
+      <% } %>
+    </aside>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

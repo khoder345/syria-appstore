@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container narrow">
+  <nav class="crumbs">
+    <a href="/"><%= t('nav_home') %></a> ›
+    <a href="/app/<%= encodeURIComponent(app.package_name) %>"><%= app.title %></a> ›
+    <span><%= t('app_install_guide') %></span>
+  </nav>
+
+  <div class="panel guide">
+    <div class="guide-head">
+      <img class="app-hero-icon sm" src="<%= app.iconUrl %>" alt="" width="64" height="64">
+      <div>
+        <h1 class="panel-title"><%= t('app_install_guide') %> — <%= app.title %></h1>
+        <p class="muted"><%= app.latest_version ? t('app_latest') + ' ' + app.latest_version : '' %> <%= version ? '· ' + version.sizeLabel : '' %></p>
+      </div>
+    </div>
+
+    <a class="btn btn-primary btn-lg btn-block" href="/app/<%= encodeURIComponent(app.package_name) %>/download">⬇ <%= t('app_download_apk') %></a>
+
+    <ol class="guide-steps">
+      <li><%= t('app_install_step1') %></li>
+      <li><%= t('app_install_step2') %></li>
+      <li><%= t('app_install_step3') %></li>
+      <li><%= t('app_install_step4') %></li>
+      <li><%= t('app_install_step5') %></li>
+    </ol>
+
+    <div class="callout warn">
+      <strong>⚠</strong>
+      <p><%= t('app_install_warning') %></p>
+    </div>
+
+    <% if (version) { %>
+      <dl class="meta-list">
+        <div><dt><%= t('app_sha256') %></dt><dd><code class="hash"><%= version.sha256 %></code></dd></div>
+      </dl>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container">
+  <div class="page-head">
+    <h1 class="page-title"><%= t('lib_title') %></h1>
+    <p class="page-sub"><%= apps.length %> <%= t('nav_library') %></p>
+  </div>
+
+  <% if (!apps.length) { %>
+    <div class="empty">
+      <div class="empty-icon">⭐</div>
+      <h3><%= t('lib_empty') %></h3>
+      <a class="btn btn-primary" href="/browse"><%= t('hero_cta') %></a>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('nav_library') %></th>
+            <th><%= t('version') %></th>
+            <th><%= t('app_update_available') %></th>
+            <th><%= t('lib_added_on') %></th>
+            <th><%= t('admin_actions') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% apps.forEach(function (a) { %>
+            <tr>
+              <td>
+                <div class="cell-app">
+                  <img src="<%= a.icon || '/static/img/app-placeholder.svg' %>" alt="" width="44" height="44">
+                  <div>
+                    <a href="/app/<%= encodeURIComponent(a.package_name) %>"><strong><%= a.title %></strong></a>
+                    <span class="muted"><%= a.publisher_name %></span>
+                  </div>
+                </div>
+              </td>
+              <td><%= a.latest_version || '—' %></td>
+              <td>
+                <% if (a.latest_version_code) { %>
+                  <span class="status-tag status-live"><%= t('lib_update_available', { version: a.latest_version }) %></span>
+                <% } else { %>—<% } %>
+              </td>
+              <td class="muted"><%= a.addedLabel %></td>
+              <td class="actions">
+                <a class="btn btn-ghost btn-sm" href="/app/<%= encodeURIComponent(a.package_name) %>"><%= t('common_view_all') %></a>
+                <form method="post" action="/favorites/toggle">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="app_id" value="<%= a.id %>">
+                  <button class="btn btn-ghost btn-sm" type="submit"><%= t('lib_remove') %></button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>
