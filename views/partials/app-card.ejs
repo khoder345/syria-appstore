@@ -1,0 +1,16 @@
+<article class="app-card">
+  <a class="app-card-link" href="/app/<%= encodeURIComponent(app.package_name) %>">
+    <div class="app-icon">
+      <img src="<%= app.iconUrl %>" alt="<%= app.title %>" loading="lazy" width="72" height="72">
+    </div>
+    <div class="app-card-body">
+      <h3 class="app-title"><%= app.title %></h3>
+      <p class="app-pub"><%= app.publisher_name %></p>
+      <div class="app-meta">
+        <%- include('stars', { rating: app.rating }) %>
+        <span class="sep"></span>
+        <span class="meta-item"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> <%= app.downloadsLabel %></span>
+      </div>
+    </div>
+  </a>
+</article>

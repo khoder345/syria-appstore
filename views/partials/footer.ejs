@@ -1,0 +1,27 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5"/><path d="M12 12v10"/>
+        </svg>
+      </span>
+      <p><%= t('common_footer_about') %></p>
+    </div>
+    <div class="footer-links">
+      <a href="/browse"><%= t('nav_browse') %></a>
+      <a href="/categories"><%= t('nav_categories') %></a>
+      <a href="/api"><%= t('common_footer_api') %></a>
+      <a href="/publisher"><%= t('common_footer_publish') %></a>
+      <a href="/register"><%= t('nav_register') %></a>
+    </div>
+    <div class="footer-meta">
+      <p>© <%= new Date().getFullYear() %> <%= locale === 'ar' ? config.siteName : config.siteNameEn %> — <%= t('common_footer_rights') %></p>
+      <p class="footer-note"><%= t('app_security_note') %></p>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>
